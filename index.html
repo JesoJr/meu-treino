@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu treino</title><meta name="description" content="Monta seu treino, registra cargas e peso e mostra a execução em 3D.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu treino"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1d4ed8">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="inst" hidden><p><b>Instale antes de começar.</b> No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Os dados do app instalado ficam separados dos desta página.</p></div>
+<main id="app"><p class="wait">Abrindo seu treino…</p></main>
+<div id="timer" hidden></div><nav id="tabs" hidden></nav><dialog id="dlg"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script>document.getElementById('inst').hidden=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script src="data.js"></script><script src="engine.js"></script><script src="figure.js"></script><script src="app.js"></script>
+</body></html>
