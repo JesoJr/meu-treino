@@ -26,15 +26,15 @@ function pack(n,kind,S){return{n,kind,hard:kind!='leve',S,min:Math.round(S.reduc
 const LEG=['quad','post'];
 const isLeg=d=>d.ex.filter(x=>LEG.includes(findEx(x.id)?.m)).reduce((a,x)=>a+x.sets,0)>=4;
 // Distribui na semana (0=segunda). Custos: corrida dura colada em perna, dias dobrados, falta de descanso.
-function schedule(days,types,sport=[]){const isS=d=>sport.includes((d+7)%7);const n=Math.min(7,days.length),legs=days.map(isLeg),R=types.length;let best=null,bc=1e9;const near=(a,b)=>(b-a+7)%7;
+function schedule(days,types,sport=[],free=[]){const isS=d=>sport.includes((d+7)%7);const n=Math.min(7,days.length),legs=days.map(isLeg),R=types.length;let best=null,bc=1e9;const near=(a,b)=>(b-a+7)%7;
   const combos=(s,k)=>k?Array.from({length:7-s},(_,i)=>s+i).flatMap(x=>combos(x+1,k-1).map(c=>[x,...c])):[[]];
   for(const g of combos(0,n)){let gc=g[0]?.4*g[0]:0;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!=j&&near(g[i],g[j])==1)gc+=legs[i]&&legs[j]?4:.6;
-    g.forEach((d,i)=>{if(isS(d))gc+=8+(legs[i]?8:0);if(legs[i]&&isS(d+1))gc+=5;if(legs[i]&&isS(d-1))gc+=3});
+    g.forEach((d,i)=>{if(free.includes(d))gc+=1e3;if(isS(d))gc+=8+(legs[i]?8:0);if(legs[i]&&isS(d+1))gc+=5;if(legs[i]&&isS(d-1))gc+=3});
     const at=Array(7).fill(-1);g.forEach((d,i)=>at[d]=i);
     for(let c=0;c<7**R;c++){const r=[];for(let q=c,i=0;i<R;i++){r.push(q%7);q=Math.floor(q/7)}if(new Set(r).size<R)continue;let s=gc;
-      for(let i=0;i<R;i++){const hard=types[i]!='leve',hw=types[i]=='longo'?.4:1,d=r[i];if(at[d]>=0)s+=7+(hard?2:0)+(legs[at[d]]?1:0);const nx=at[(d+1)%7],pv=at[(d+6)%7];if(hard&&nx>=0&&legs[nx])s+=5*hw;if(hard&&pv>=0&&legs[pv])s+=3*hw;
+      for(let i=0;i<R;i++){const hard=types[i]!='leve',hw=types[i]=='longo'?.4:1,d=r[i];if(free.includes(d))s+=1e3;if(at[d]>=0)s+=7+(hard?2:0)+(legs[at[d]]?1:0);const nx=at[(d+1)%7],pv=at[(d+6)%7];if(hard&&nx>=0&&legs[nx])s+=5*hw;if(hard&&pv>=0&&legs[pv])s+=3*hw;
         if(isS(d))s+=12;if(isS(d+1)||isS(d-1))s+=hard?6:2;if(types[i]=='longo'&&d>=5&&!sport.length)s-=1.5;for(let j=0;j<R;j++)if(i!=j&&near(d,r[j])==1)s+=hard&&types[j]!='leve'?6:2}
       const busy=new Set([...g,...r,...sport]).size;if(busy==7)s+=8;if(s<bc){bc=s;best=[g,r]}}}
   const W=Array.from({length:7},()=>[]);best[0].forEach((d,i)=>W[d].push('g'+i));best[1].forEach((d,i)=>W[d].push('r'+i));sport.forEach(d=>W[d].push('b'+d));return W}
-function agendaOf(c){const want=[...c.plan.days.slice(0,7).map((_,i)=>'g'+i),...rtypes(c.run).map((_,i)=>'r'+i),...(c.run.sport||[]).map(d=>'b'+d)].sort().join(),a=c.run.week;return Array.isArray(a)&&a.length==7&&a.flat().sort().join()==want?a:schedule(c.plan.days,rtypes(c.run),c.run.sport)}
+function agendaOf(c){const want=[...c.plan.days.slice(0,7).map((_,i)=>'g'+i),...rtypes(c.run).map((_,i)=>'r'+i),...(c.run.sport||[]).map(d=>'b'+d)].sort().join(),a=c.run.week;return Array.isArray(a)&&a.length==7&&a.flat().sort().join()==want?a:schedule(c.plan.days,rtypes(c.run),c.run.sport,c.run.free)}
 const paceT=(min,km)=>{const s=Math.round(min*60/km);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' /km'};
