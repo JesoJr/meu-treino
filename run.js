@@ -33,7 +33,7 @@ function schedule(days,types,sport=[],free=[],rest=2){const isS=d=>sport.include
     const at=Array(7).fill(-1);g.forEach((d,i)=>at[d]=i);
     for(let c=0;c<7**R;c++){const r=[];for(let q=c,i=0;i<R;i++){r.push(q%7);q=Math.floor(q/7)}if(new Set(r).size<R)continue;let s=gc;
       for(let i=0;i<R;i++){const hard=types[i]!='leve',hw=types[i]=='longo'?.4:1,d=r[i];if(free.includes(d))s+=1e3;if(at[d]>=0)s+=7+(hard?4:0)+(legs[at[d]]?1:0);const nx=at[(d+1)%7],pv=at[(d+6)%7];if(hard&&nx>=0&&legs[nx])s+=5*hw;if(hard&&pv>=0&&legs[pv])s+=3*hw;
-        if(isS(d))s+=12;if(isS(d+1)||isS(d-1))s+=hard?6:2;if(types[i]=='longo'&&d>=5&&!sport.length)s-=1.5;for(let j=0;j<R;j++)if(i!=j&&near(d,r[j])==1)s+=hard&&types[j]!='leve'?6:2}
+        if(isS(d))s+=60;if(isS(d+1)||isS(d-1))s+=hard?6:2;if(types[i]=='longo'&&d>=5&&!sport.length)s-=1.5;for(let j=0;j<R;j++)if(i!=j&&near(d,r[j])==1)s+=hard&&types[j]!='leve'?6:2}
       const busy=new Set([...g,...r,...sport]).size;if(busy==7)s+=8;if(7-busy<rest)s+=300*(rest-7+busy);if(s<bc){bc=s;best=[g,r]}}}
   const W=Array.from({length:7},()=>[]);best[0].forEach((d,i)=>W[d].push('g'+i));best[1].forEach((d,i)=>W[d].push('r'+i));sport.forEach(d=>W[d].push('b'+d));return W}
 function agendaOf(c){const want=[...c.plan.days.slice(0,7).map((_,i)=>'g'+i),...rtypes(c.run).map((_,i)=>'r'+i),...(c.run.sport||[]).map(d=>'b'+d)].sort().join(),a=c.run.week;return c.run.rest!=null&&Array.isArray(a)&&a.length==7&&a.flat().sort().join()==want?a:schedule(c.plan.days,rtypes(c.run),c.run.sport,c.run.free,c.run.rest??2)}
