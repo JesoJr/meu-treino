@@ -56,3 +56,5 @@ body{padding-top:env(safe-area-inset-top,0);-webkit-tap-highlight-color:transpar
 #toast button{flex:none}
 
 .bars.food div{grid-template-columns:92px 1fr 118px}.meal{display:grid;gap:8px;margin-top:10px}.meal.done h3{color:var(--ok)}.meal.done h3::after{content:' ✓'}.chips small{font-weight:500}.chips [aria-pressed=true] small{color:inherit}
+
+#mes h2{text-align:center}#mes h2::first-letter{text-transform:uppercase}.mtot{font-size:18px}.mtot b{font:700 56px/1 var(--d);margin-right:4px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal>button,.cal>span{display:grid;place-items:center;min-height:44px;padding:0;border:0;border-radius:8px;font-weight:500;font-variant-numeric:tabular-nums}.cal>span{color:var(--mut)}.cal>.g{background:var(--blue);color:#fff;font-weight:700}.cal>.r{background:var(--yel);color:#11131a;font-weight:700}.cal>.two{box-shadow:inset 0 -7px 0 var(--yel)}.cal>.hj{outline:2px solid var(--ink);outline-offset:-2px}
