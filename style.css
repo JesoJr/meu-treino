@@ -54,3 +54,5 @@ body{padding-top:env(safe-area-inset-top,0);-webkit-tap-highlight-color:transpar
 #tabs button{font-size:14px;padding-inline:2px}.list>li.now{background:var(--soft);box-shadow:-10px 0 0 var(--soft),10px 0 0 var(--soft)}.wd{width:78px;font-weight:600}.chips .rn{background:var(--yel);border-color:var(--yel);color:#11131a}.row[hidden]{display:none}
 .phase{background:var(--blue);color:#fff;text-align:center;padding:20px 16px 28px;display:grid;gap:10px;justify-items:center}.phase h2{font-size:26px;max-width:22ch}.phase b{font:700 112px/1 var(--d);font-variant-numeric:tabular-nums}.phase.forte,.phase.firme{background:var(--yel);color:#11131a}
 #toast button{flex:none}
+
+.bars.food div{grid-template-columns:92px 1fr 118px}.meal{display:grid;gap:8px;margin-top:10px}.meal.done h3{color:var(--ok)}.meal.done h3::after{content:' ✓'}.chips small{font-weight:500}.chips [aria-pressed=true] small{color:inherit}
