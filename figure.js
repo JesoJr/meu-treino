@@ -90,6 +90,8 @@ abdPolia:[{h:[.52,0],F:null,t:[.02,-1,0],s:[0,-.02,-1],m:'T',E:[.6,-1,.6]},{l:14
 crunch:[{...FLR,m:'T',H:[.15,.2,.02],E:[1,0,.3]},{c:0},{c:38},[]],
 deadbug:[{h:[.12,0],l:-90,F:null,t:[.03,1,.05],s:[0,0,1],u:[.05,1,0],f:[0,1,0]},{},{u:[.05,.3,-1],f:[0,.25,-1],L:{u:[.05,1,0],f:[0,1,0],t:[0,.25,1],s:[0,.1,1]}},[]]
 };
+// Corrida: ciclo de 6 quadros por perna [coxa, canela, braço] em graus para frente; a outra perna fica meio ciclo atrás.
+AN.corrida=[{h:[.95,0],l:9,t:[0,-1,0],s:[0,-1,0],u:[0,-1,0],f:[0,0,1]},{},{},[],0,[[25,5,-42],[5,-20,-15],[-22,-38,22],[-8,-95,26],[28,-75,4],[42,-20,-26]]];
 const Fig=(()=>{
 let R,S,C,B,cur,box,ph=0,last=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,slow=0,az=.8,el=.18,ctr,dist,props,loading,want;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),mix=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p);
@@ -128,13 +130,13 @@ function seg(g,o,dir,front){const y=dir.clone().normalize();let z=front.clone().
 function ik(a,b,l1,l2,pole){const d=b.clone().sub(a);let L=Math.max(Math.abs(l1-l2)+.02,Math.min(l1+l2-.002,d.length()));d.normalize();const k=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-k*k)),q=pole.clone().addScaledVector(d,-pole.dot(d));if(q.lengthSq()<1e-6)q.set(0,0,1);q.normalize();return[a.clone().addScaledVector(d,k).addScaledVector(q,h),a.clone().addScaledVector(d,L)]}
 const DEF={h:[.95,0],l:0,c:0,m:'W',H:[.24,.88,0],E:[.3,0,-1],F:[.13,.09,0],K:[.1,0,1],ft:null,u:null,f:null,t:null,s:null};
 function side(a,k,sd){const c=a[0],o=a[k+1],b={...DEF,...c,...o};return sd=='L'?{...b,...c.L,...o.L}:b}
-function pose(a,p){
-  const J={},N=side(a,0,'R'),Q=side(a,1,'R'),h=mix(N.h,Q.h,p),l=(N.l+(Q.l-N.l)*p)*Math.PI/180,c=l+(N.c+(Q.c-N.c)*p)*Math.PI/180;
+function pose(a,p,cy=0){
+  const J={},N=side(a,0,'R'),Q=side(a,1,'R'),h=a[5]?[N.h[0]+.022*Math.sin(cy*4*Math.PI+2.6),0]:mix(N.h,Q.h,p),l=(N.l+(Q.l-N.l)*p)*Math.PI/180,c=l+(N.c+(Q.c-N.c)*p)*Math.PI/180;
   const hip=V(0,h[0],h[1]),d1=V(0,Math.cos(l),Math.sin(l)),n1=V(0,-Math.sin(l),Math.cos(l)),d2=V(0,Math.cos(c),Math.sin(c)),n2=V(0,-Math.sin(c),Math.cos(c));
   const mid=hip.clone().addScaledVector(d1,.22),sh=mid.clone().addScaledVector(d2,.28);seg(parts.lo,hip,d1,n1);seg(parts.up,mid,d2,n2);J.hip=hip;J.sh=sh;J.mid=mid;J.d=d1;J.n=n1;J.d2=d2;J.n2=n2;
   // cabeça: compensa parte da inclinação para olhar à frente
   parts.hd.rotation.x=l>.9?-.45:l>.3?-.3:l<-1.2?.15:0;
-  for(const s of['R','L']){const g=s=='R'?1:-1,A=side(a,0,s),Z=side(a,1,s),q=a[4]&&s=='L'?1-p:p;
+  for(const s of['R','L']){const g=s=='R'?1:-1,A=side(a,0,s),Z=side(a,1,s),q=a[4]&&s=='L'?1-p:p;if(a[5]){const x=((cy+(s=='L'?.5:0))%1)*6,k=Math.floor(x),F=a[5][k],G=a[5][(k+1)%6],an=F.map((v,i)=>(v+(G[i]-v)*(x-k))*Math.PI/180),dr=(r,x=0)=>[x,-Math.cos(r),Math.sin(r)];A.t=Z.t=dr(an[0]);A.s=Z.s=dr(an[1]);A.u=Z.u=dr(an[2],.16);A.f=Z.f=dr(an[2]+1.65,-.22)}
     const v=(k,f=1)=>A[k]&&Z[k]?V(...mix(A[k],Z[k],q)).multiply(V(g,1,1)):null,sl=k=>slerp(V(...A[k]),V(...Z[k]),q).multiply(V(g,1,1));
     const S0=sh.clone().add(V(.185*g,-.0,0)),pole=v('E');let e,w;
     if(A.u){const u=sl('u');e=S0.clone().addScaledVector(u.normalize(),UA);w=e.clone().addScaledVector(sl('f').normalize(),FA)}
@@ -207,12 +209,12 @@ function show(ex){cur=ex;const a=AN[ex.a];if(props)S.remove(props);props=new THR
   for(const k in MUS)mats.m[k].color.set(k==ex.m?0xff2a10:ex.s.includes(k)?0xff9a78:0xc4cbd9);
   const J=pose(a,0),J2=pose(a,1);props.up=gear(a[3],J,props);
   const bb=new THREE.Box3();for(const j of[J,J2])for(const k of['hip','sh','wR','wL','kR','kL','aR','aL'])bb.expandByPoint(j[k]);for(const j of[J,J2])bb.expandByPoint(j.sh.clone().addScaledVector(j.d2,.3));if(a[3].some(q=>q[0]=='bar'))for(const j of[J,J2])bb.expandByPoint(j.wR.clone().add(V(.35,.2,0))).expandByPoint(j.wL.clone().add(V(-.35,-.2,0)));bb.expandByScalar(.1);bb.min.y=0;
-  ctr=bb.getCenter(V());dist=bb.getSize(V()).length()/2;az=['supino','fly','testa','flex','pike','pran','merg','inver','deslize','ponte','hipth','crunch','deadb','supinoChao','anjo','superman','legp'].some(q=>ex.a.startsWith(q))?1.05:['lateral','inverso','cross','abdutora','peck','facepull'].some(q=>ex.a.startsWith(q))?.35:.8;if(ex.a=='coice')az=-1;if(['pantMaq','pantH','pantL','stiff','stiffH','remada','remadaH','frances','pushdown','remadaMaq','stiffBag','remadaBag','remadaEl','puxadaEl','pushEl'].includes(ex.a))az=2.2;if(ex.m=='costas'&&['puxada','barraFixa'].includes(ex.a))az=2.5;el=.18;ph=0}
-function draw(){if(!R||!cur||!box)return;const p=(1-Math.cos(ph*Math.PI*2))/2,J=pose(AN[cur.a],p);props.up(J);
+  ctr=bb.getCenter(V());dist=bb.getSize(V()).length()/2;az=['supino','fly','testa','flex','pike','pran','merg','inver','deslize','ponte','hipth','crunch','deadb','supinoChao','anjo','superman','legp'].some(q=>ex.a.startsWith(q))?1.05:['lateral','inverso','cross','abdutora','peck','facepull'].some(q=>ex.a.startsWith(q))?.35:.8;if(ex.a=='corrida')az=1.15;if(ex.a=='coice')az=-1;if(['pantMaq','pantH','pantL','stiff','stiffH','remada','remadaH','frances','pushdown','remadaMaq','stiffBag','remadaBag','remadaEl','puxadaEl','pushEl'].includes(ex.a))az=2.2;if(ex.m=='costas'&&['puxada','barraFixa'].includes(ex.a))az=2.5;el=.18;ph=0}
+function draw(){if(!R||!cur||!box)return;const p=(1-Math.cos(ph*Math.PI*2))/2,J=pose(AN[cur.a],p,ph);props.up(J);
   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(R._w!=w||R._h!=h){R.setSize(w,h);R._w=w;R._h=h}
   C.aspect=w/h;const fv=C.fov*Math.PI/360,fh=Math.atan(Math.tan(fv)*C.aspect),D=dist*.98/Math.sin(Math.min(fv,fh));
   C.position.set(ctr.x+Math.sin(az)*Math.cos(el)*D,ctr.y+Math.sin(el)*D,ctr.z+Math.cos(az)*Math.cos(el)*D);C.lookAt(ctr);C.updateProjectionMatrix();R.render(S,C)}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(!box||!box.isConnected||document.hidden||!play)return;ph=(ph+dt/(slow?6.5:3.4))%1;draw()}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(!box||!box.isConnected||document.hidden||!play)return;ph=(ph+dt/(AN[cur.a][5]?slow?2.6:.78:slow?6.5:3.4))%1;draw()}
 function load(){return loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='three.min.js';s.onload=()=>{try{init();requestAnimationFrame(loop);ok()}catch(e){no(e)}};s.onerror=no;document.head.append(s)}))}
 return{async mount(b,ex){if(!b)return box=null;want=[b,ex];try{await load()}catch(e){b.classList.add('no3d');return}
     if(want[0]!=b||!b.isConnected)return;b.classList.add('on');b.prepend(R.domElement);box=b;R._w=0;if(cur!=ex)show(ex);draw()},

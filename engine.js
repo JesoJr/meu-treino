@@ -7,7 +7,7 @@ const T={full:['Corpo inteiro','quad peito costas post ombro gluteo biceps trice
 const estMin=ex=>Math.round((300+ex.reduce((s,e)=>s+e.sets*(45+e.rest)+60,0))/60);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function noise(id,seed){let h=seed*7919+17;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return(h%1000)/1000}
-function targets(p){const t={};for(const m in MUS){let v=LEVEL[p.level][1]*SHARE[m]*GOAL[p.goal].v;v*=p.focus.includes(m)?1.5:p.focus.length?.9:1;t[m]=Math.max(3,Math.round(v))}return t}
+function targets(p){const t={};for(const m in MUS){let v=LEVEL[p.level][1]*SHARE[m]*GOAL[p.goal].v;if(p.legs=='less'&&['quad','post','gluteo','pant'].includes(m))v*=.8;v*=p.focus.includes(m)?1.5:p.focus.length?.9:1;t[m]=Math.max(3,Math.round(v))}return t}
 const equipAt=(p,at)=>(at||(p.place=='home'?'home':'gym'))=='home'?p.home||[]:p.equip;
 function fits(e,p,ban=[],at){const E=equipAt(p,at);return e.eq.every(q=>E.includes(q))&&!e.x.some(j=>p.limits.includes(j))&&!ban.includes(e.id)}
 function dose(e,p){const g=GOAL[p.goal],d=e.c?g.c:g.i;if(e.sec)return{lo:30,hi:60,rest:60};if(!e.eq.length||e.eq.includes('elastico')||e.eq.includes('mochila'))return{lo:Math.max(8,d[0]),hi:Math.max(15,d[1]+5),rest:Math.min(d[2],90)};return{lo:e.m=='pant'||e.m=='abd'?Math.max(10,d[0]):d[0],hi:e.m=='pant'||e.m=='abd'?Math.max(15,d[1]):d[1],rest:d[2]}}
